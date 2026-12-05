@@ -40,10 +40,29 @@ npm run build
 
 ### 語音
 
-預設打 `/tts`，也就是原專案的 Cloudflare Worker。本機開發時在畫面右上的「設定」
-填入 Worker 網址（例如 `https://pron.<你的帳號>.workers.dev/tts`）；留空或連不上
-就自動退回瀏覽器內建的 Web Speech API。Azure 的 key 只存在 Worker 的環境變數裡，
-不會經過這個頁面。
+頁面打同網域的 `/tts`，由 `worker/index.js` 代理 Azure Speech。`npm start`
+沒有 Worker，會自動退回瀏覽器內建的 Web Speech API。要在本機試 Azure：
+
+```bash
+cp .dev.vars.example .dev.vars   # 填入 Azure key 和 token
+npm run preview                  # build 後用 wrangler dev，http://localhost:8787
+```
+
+有設 `TOKEN` 的話，在畫面右上「設定」把網址改成 `/tts?t=<TOKEN>`。
+Azure 的 key 只存在 Worker 的環境變數裡，不會經過頁面。
+
+## 部署
+
+推到 `main` 後，GitHub Actions 依序 build、測試、部署到 Cloudflare Workers
+（`pron-ng`），最後用真的請求確認 `/tts` 回的是 MP3。需要的 repo secrets：
+
+| Secret | 內容 |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | API Token（Edit Cloudflare Workers 範本） |
+| `CLOUDFLARE_ACCOUNT_ID` | Workers 總覽頁的 Account ID |
+| `CLOUDFLARE_SUBDOMAIN` | workers.dev 子網域（煙霧測試用） |
+| `AZURE_KEY` | Azure Speech 的 KEY 1 |
+| `TTS_TOKEN` | 自己產生的隨機字串 |
 
 ## 幾個刻意的決定
 

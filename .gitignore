@@ -46,3 +46,7 @@ Thumbs.db
 # 字典資料（12MB）由 README 的步驟從上游專案取得
 public/cmudict.txt
 public/ecdict.txt
+
+# Cloudflare
+.wrangler/
+.dev.vars

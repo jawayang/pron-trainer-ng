@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 和原版的 "pron" 分開，兩個站各自部署、互不覆蓋
+  "name": "pron-ng",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+
+  "assets": {
+    "directory": "./dist/pron-trainer-ng/browser",
+    "binding": "ASSETS",
+    // 預設是靜態檔直接送出、不經過 Worker，安全標頭就加不上去
+    "run_worker_first": true
+  },
+
+  "vars": {
+    "AZURE_REGION": "japaneast"
+  }
+
+  // AZURE_KEY 和 TOKEN 是機密，不寫在這裡：
+  //   本機放 .dev.vars，線上由 CI 從 GitHub secrets 推上去
+}
