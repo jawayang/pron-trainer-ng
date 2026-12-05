@@ -24,15 +24,15 @@ import { Analysis } from '../core/analyze';
   `,
   styles: `
     .chip {
-      font: inherit; background: none; border: 0; padding: 0 1px;
-      border-bottom: 2px solid transparent; cursor: pointer; color: inherit;
-      border-radius: 2px;
+      font: inherit; line-height: 1.5; background: none; border: 0; padding: 0 2px;
+      border-bottom: 3px solid transparent; cursor: pointer; color: inherit;
+      border-radius: 4px 4px 2px 2px;
     }
-    .chip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-    .lv1 { border-bottom-color: #d9a200; }
-    .lv2 { border-bottom-color: #d14343; }
-    .oov { color: #8a8a8a; }
-    .marked { background: #fff2a8; }
+    .chip:hover { background: var(--accent-soft); }
+    .lv1 { border-bottom-color: var(--warn); }
+    .lv2 { border-bottom-color: var(--hard); }
+    .oov { color: var(--muted); }
+    .marked, .marked:hover { background: var(--mark); }
   `,
 })
 export class WordChip {

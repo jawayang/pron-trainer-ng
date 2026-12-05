@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { Analyzer } from './analyzer/analyzer';
 import { DictService } from './services/dict.service';
 import { SpeechService, VOICES } from './services/speech.service';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,7 @@ import { SpeechService, VOICES } from './services/speech.service';
 export class App implements OnInit {
   private readonly dict = inject(DictService);
   protected readonly speech = inject(SpeechService);
+  protected readonly theme = inject(ThemeService);
 
   protected readonly voices = VOICES;
   protected readonly showConfig = signal(false);

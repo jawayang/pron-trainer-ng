@@ -15,26 +15,27 @@ import { MarkedStore } from '../services/marked.store';
       <ul>
         @for (w of store.list(); track w) {
           <li>
-            <button type="button" class="link" (click)="picked(w)">{{ w }}</button>
+            <button type="button" class="link" title="點一下從清單移除" (click)="picked(w)">{{ w }}</button>
             <span class="src">{{ ipa(w) }}</span>
           </li>
         }
       </ul>
     }
     <div class="row">
-      <button type="button" (click)="copy()" [disabled]="!store.count()">複製</button>
-      <button type="button" (click)="csv()" [disabled]="!store.count()">下載 CSV</button>
-      <button type="button" (click)="store.clear()" [disabled]="!store.count()">全部清除</button>
+      <button type="button" class="btn" (click)="copy()" [disabled]="!store.count()">複製</button>
+      <button type="button" class="btn" (click)="csv()" [disabled]="!store.count()">下載 CSV</button>
+      <button type="button" class="btn" (click)="store.clear()" [disabled]="!store.count()">全部清除</button>
     </div>
     @if (note) { <p class="src">{{ note }}</p> }
   `,
   styles: `
-    .empty { color: #8a8a8a; }
-    .src { color: #6b6b6b; font-size: .85rem; margin-left: .5em; }
-    .fw400 { font-weight: 400; color: #6b6b6b; }
-    .link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
-    .row { display: flex; gap: .5rem; margin-top: .6em; }
-    li { margin-bottom: .2em; }
+    .src { margin-left: .5em; }
+    .fw400 { font-weight: 400; color: var(--muted); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: .3rem 0; border-bottom: 1px solid var(--border); }
+    .link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); }
+    .link:hover { text-decoration: line-through; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
   `,
 })
 export class MarkedList {

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
@@ -20,16 +24,79 @@ jobs:
 
       # 字典是 12MB 的純文字資料，不進版控；CI 從上游專案取得。
       # 單元測試用 src/app/core/testing 裡的子集，所以這一步只影響 build。
+      # -f：下載失敗要讓 CI 停下來，不能把 404 的錯誤頁當成字典部署出去
       - name: 取得字典資料
         run: |
           mkdir -p public
-          curl -sSL -o public/cmudict.txt \
-            https://raw.githubusercontent.com/jawayang/pron-trainer/main/public/cmudict.txt
-          curl -sSL -o public/ecdict.txt \
-            https://raw.githubusercontent.com/jawayang/pron-trainer/main/public/ecdict.txt
+          for f in cmudict.txt ecdict.txt; do
+            curl -fsSL --retry 3 -o "public/$f" \
+              "https://raw.githubusercontent.com/jawayang/pron-trainer/main/public/$f"
+          done
           wc -l public/cmudict.txt public/ecdict.txt
 
       - run: npx ng build
 
+      - name: Worker 測試
+        run: npm run test:worker
+
       - name: 單元測試（Karma + Jasmine，headless）
         run: npx ng test --watch=false --browsers=ChromeHeadless
+
+      # 部署的就是測試過的這一份，不在 deploy job 重新 build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/pron-trainer-ng/browser
+
+  deploy:
+    name: 部署到 Cloudflare
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/pron-trainer-ng/browser
+
+      - name: 部署
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            AZURE_KEY
+            TOKEN
+        env:
+          AZURE_KEY: ${{ secrets.AZURE_KEY }}
+          TOKEN: ${{ secrets.TTS_TOKEN }}
+
+      - name: 煙霧測試
+        env:
+          TOKEN: ${{ secrets.TTS_TOKEN }}
+          URL: https://pron-ng.${{ secrets.CLOUDFLARE_SUBDOMAIN }}.workers.dev
+        run: |
+          set -e
+          # 新的 Worker 第一次上線要等一下才解析得到
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null "$URL/"
+
+          curl -fsS --retry 3 -X POST "$URL/tts" \
+            -H "x-token: $TOKEN" \
+            -H 'content-type: application/json' \
+            --data '{"text":"record","ipa":"ɹəˈkɔɹd"}' \
+            -o out.mp3
+
+          # MP3 的同步字是 FF Fx；小於 2KB 多半不是音檔
+          size=$(wc -c < out.mp3)
+          [ "$size" -gt 2000 ] || { echo "檔案只有 $size bytes"; exit 1; }
+          head -c 2 out.mp3 | od -An -tx1 | grep -qE 'ff f[0-9a-f]' || { echo "不是 MP3"; exit 1; }
+          echo "✓ 合成正常（$size bytes）"
