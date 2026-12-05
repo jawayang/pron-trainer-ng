@@ -24,10 +24,10 @@ import { SpeechService } from '../services/speech.service';
       }
 
       <div class="row">
-        <button type="button" (click)="say(1)">聽發音</button>
-        <button type="button" (click)="say(0.6)">慢速</button>
+        <button type="button" class="btn primary" (click)="say(1)">聽發音</button>
+        <button type="button" class="btn" (click)="say(0.6)">慢速</button>
         @if (sentence(); as s) {
-          <button type="button" (click)="sayText(s)">唸整句</button>
+          <button type="button" class="btn" (click)="sayText(s)">唸整句</button>
         }
       </div>
       @if (speech.lastSource(); as src) {
@@ -64,11 +64,15 @@ import { SpeechService } from '../services/speech.service';
     }
   `,
   styles: `
-    .empty { color: #8a8a8a; }
-    .ipa { font-size: 1.6rem; margin: .2em 0; }
-    .src { color: #6b6b6b; font-size: .85rem; }
-    .issues li { margin-bottom: .4em; }
-    .issues li.lv2 { font-weight: 600; }
+    h2 { font-size: 1.5rem; margin: 0; }
+    .ipa { font-size: 1.7rem; color: var(--accent); margin: .1em 0; }
+    ul { margin: 0; padding-left: 1.2rem; }
+    .issues { list-style: none; padding: 0; }
+    .issues li {
+      background: var(--warn-soft); border-left: 3px solid var(--warn);
+      border-radius: 6px; padding: .45rem .7rem; margin-bottom: .4rem; font-size: .9rem;
+    }
+    .issues li.lv2 { background: var(--hard-soft); border-left-color: var(--hard); }
     .row { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6em 0; }
   `,
 })

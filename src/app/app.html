@@ -1,11 +1,16 @@
 <header>
-  <h1>發音練習工具</h1>
-  <p class="sub">貼上英文 → 自動標出會卡的字 → 點字聽發音</p>
-  <button type="button" (click)="showConfig.set(!showConfig())">設定</button>
+  <div class="title">
+    <h1>發音練習工具</h1>
+    <p class="sub">貼上英文 → 自動標出會卡的字 → 點字聽發音</p>
+  </div>
+  <button type="button" class="btn theme-btn" (click)="theme.toggle()">
+    {{ theme.theme() === 'dark' ? '☀️ 淺色' : '🌙 深色' }}
+  </button>
+  <button type="button" class="btn" (click)="showConfig.set(!showConfig())">設定</button>
 </header>
 
 @if (showConfig()) {
-  <section class="cfg">
+  <section class="cfg card">
     <label class="fld">
       Cloudflare Worker 網址
       <input
