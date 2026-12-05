@@ -1,0 +1,86 @@
+<main>
+  <section class="left">
+    <label class="vh" for="input">要分析的英文</label>
+    <textarea
+      id="input"
+      rows="6"
+      spellcheck="false"
+      placeholder="貼上任何英文文章、文件段落、或 release note…"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+    ></textarea>
+
+    <div class="row">
+      <button type="button" class="primary" (click)="analyze()">分析</button>
+      <button type="button" (click)="clear()">清空</button>
+      <span class="src">
+        @switch (status()) {
+          @case ('loading') { CMUdict 載入中… }
+          @case ('ready') { CMUdict {{ cmudictSize().toLocaleString() }} 筆已載入 }
+          @case ('error') { 字典載入失敗 — 仍可點字聽發音 }
+        }
+      </span>
+    </div>
+
+    <fieldset>
+      <legend>要標出哪些難點</legend>
+      <div class="toggles">
+        @for (r of allRules; track r.id) {
+          <label class="tg">
+            <input type="checkbox" [checked]="rules()[r.id]" (change)="toggleRule(r.id)">
+            {{ r.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="row">
+      <label class="tg">
+        <input type="checkbox" [checked]="onlyHard()" (change)="onlyHard.set(!onlyHard())"> 只顯示難字
+      </label>
+      <label class="tg">
+        <input type="checkbox" [checked]="onlyMarked()" (change)="onlyMarked.set(!onlyMarked())"> 只顯示已標記
+      </label>
+    </div>
+
+    @let s = stats();
+    <p class="stats">
+      {{ s.words }} 個字 · {{ s.unique }} 種拼法 ·
+      <b class="lv2">{{ s.hard }}</b> 個高難度 ·
+      <b class="lv1">{{ s.warn }}</b> 個要注意 ·
+      {{ s.oov }} 個查不到
+    </p>
+
+    <div class="reading" data-testid="reading">
+      @for (item of shown(); track $index) {
+        @if (item.token.isWord) {
+          @if (item.visible) {
+            <app-word-chip
+              [word]="item.token.text"
+              [analysis]="item.analysis"
+              [marked]="item.marked"
+              (picked)="selected.set($event)"
+            />
+          }
+        } @else {
+          <span>{{ item.token.text }}</span>
+        }
+      }
+    </div>
+  </section>
+
+  <aside class="right">
+    <app-word-detail
+      [word]="selected()"
+      [analysis]="selectedAnalysis()"
+      [sentence]="selectedSentence()"
+    />
+    @if (selected()) {
+      <button type="button" (click)="toggleMark()">
+        {{ isSelectedMarked() ? '取消標記' : '標記不熟' }}
+      </button>
+    }
+    <hr>
+    <app-marked-list />
+  </aside>
+</main>

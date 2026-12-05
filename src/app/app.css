@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  font-family: system-ui, "Noto Sans TC", sans-serif;
+  color: #1a1a1a;
+}
+header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+h1 { font-size: 1.3rem; margin: 0; }
+.sub { color: #6b6b6b; font-size: .9rem; margin: 0; flex: 1; }
+.cfg { border: 1px solid #ddd; border-radius: 4px; padding: .8rem; margin: 1rem 0; }
+.fld { display: inline-flex; flex-direction: column; gap: .25rem; font-size: .85rem; margin-right: 1rem; }
+.src { color: #6b6b6b; font-size: .8rem; }
+footer { margin-top: 2.5rem; color: #6b6b6b; font-size: .78rem; line-height: 1.6; }

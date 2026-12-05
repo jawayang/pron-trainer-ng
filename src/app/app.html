@@ -1,0 +1,42 @@
+<header>
+  <h1>發音練習工具</h1>
+  <p class="sub">貼上英文 → 自動標出會卡的字 → 點字聽發音</p>
+  <button type="button" (click)="showConfig.set(!showConfig())">設定</button>
+</header>
+
+@if (showConfig()) {
+  <section class="cfg">
+    <label class="fld">
+      Cloudflare Worker 網址
+      <input
+        type="text"
+        spellcheck="false"
+        placeholder="/tts"
+        [value]="speech.config().worker"
+        (change)="setWorker($any($event.target).value)"
+      >
+    </label>
+    <label class="fld">
+      語音
+      <select [value]="speech.config().voice" (change)="setVoice($any($event.target).value)">
+        @for (v of voices; track v.id) {
+          <option [value]="v.id">{{ v.label }}</option>
+        }
+      </select>
+    </label>
+    <p class="src">
+      空白就用瀏覽器內建合成音。Azure 的 key 放在 Worker 的環境變數裡，
+      不會經過這個頁面，也不會存在你的瀏覽器。
+    </p>
+  </section>
+}
+
+<app-analyzer />
+
+<footer>
+  音素與重音：<b>CMUdict</b>（Carnegie Mellon，13 萬字）·
+  合成語音：Azure Speech（SSML <code>&lt;phoneme&gt;</code> 由 CMUdict 指定音素，不讓 TTS 自己猜），
+  未設定 Worker 時退回瀏覽器內建 Web Speech API。<br>
+  音節切分為近似演算法（maximal onset + 合法字首組合白名單 + 重音鬆母音閉音節），
+  非 CMUdict 原始資料，僅供參考。
+</footer>

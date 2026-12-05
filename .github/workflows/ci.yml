@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # 字典是 12MB 的純文字資料，不進版控；CI 從上游專案取得。
+      # 單元測試用 src/app/core/testing 裡的子集，所以這一步只影響 build。
+      - name: 取得字典資料
+        run: |
+          mkdir -p public
+          curl -sSL -o public/cmudict.txt \
+            https://raw.githubusercontent.com/jawayang/pron-trainer/main/public/cmudict.txt
+          curl -sSL -o public/ecdict.txt \
+            https://raw.githubusercontent.com/jawayang/pron-trainer/main/public/ecdict.txt
+          wc -l public/cmudict.txt public/ecdict.txt
+
+      - run: npx ng build
+
+      - name: 單元測試（Karma + Jasmine，headless）
+        run: npx ng test --watch=false --browsers=ChromeHeadless
